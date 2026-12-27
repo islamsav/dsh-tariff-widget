@@ -1,15 +1,34 @@
 {
-  "name": "@local/deepseek-tariff-widget",
+  "name": "dsh-tariff-widget",
   "version": "2.4.0",
-  "private": true,
-  "description": "A corner card showing DeepSeek peak or off-peak pricing, a countdown, the official schedule rendered in the system time zone with no manual time-zone switch, and a compact Russian/Chinese/English language dropdown.",
+  "description": "A compact DeepSeek Harness widget that shows DeepSeek API peak or off-peak pricing, a countdown, the official schedule in the system time zone, and Russian, Chinese, and English interface labels.",
+  "license": "MIT",
+  "author": "islamsav (https://github.com/islamsav)",
+  "homepage": "https://github.com/islamsav/dsh-tariff-widget#readme",
+  "bugs": {
+    "url": "https://github.com/islamsav/dsh-tariff-widget/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/islamsav/dsh-tariff-widget.git"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek",
+    "pricing",
+    "tariff",
+    "widget"
+  ],
   "type": "module",
+  "icon": "./icon.svg",
   "scripts": {
     "test": "node tests/schedule.test.mjs"
   },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
@@ -21,7 +40,11 @@
     "locale/*.json",
     "docs",
     "tests",
+    "LICENSE",
+    "CHANGELOG.md",
     "README.md",
+    "README.ru.md",
+    "README.zh.md",
     "icon.svg"
   ],
   "engines": {

@@ -1,98 +1,40 @@
-# Индикатор тарифа для DeepSeek Harness
+# Tariff widget for DeepSeek Harness
 
-Виджет для правого нижнего угла DeepSeek Harness: показывает, действует ли сейчас дорогой или дешёвый тариф DeepSeek API, и ведёт обратный отсчёт до следующей смены.
+A compact card in the bottom-right corner of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It shows whether the DeepSeek API currently uses peak or off-peak pricing and counts down to the next change.
 
-![Индикатор тарифа в тёмной теме Harness](docs/preview.png)
+![Tariff widget in DeepSeek Harness](docs/preview.png)
 
-## Что показывает
+**Languages:** English · [Русский](README.ru.md) · [中文](README.zh.md)
 
-- **Дешёвое время · ×0.5** — зелёная плашка; ниже идёт отсчёт до следующего дорогого окна.
-- **Дорогое время · ×2** — красная плашка; ниже идёт отсчёт до смены на дешёвое время.
-- Текущее время в системном часовом поясе обновляется каждую секунду.
-- Строка с отсчётом сворачивает карточку в компактный режим: остаются статус, текущее время и обратный отсчёт до следующей смены тарифа. Клик по компактной карточке разворачивает её обратно; выбранный режим запоминается в браузере.
-- Интерфейс карточки переведён на русский, китайский и английский языки.
+## Features
 
-## Язык интерфейса
+- **Current rate and countdown** — a green "Off-peak ×0.5" or red "Peak ×2" status, a live clock, and the time until the next tariff.
+- **Schedule at a glance** — peak hours on weekdays are 01:00–04:00 and 06:00–10:00 UTC, excluding Chinese public holidays; all other hours are off-peak. See the [official DeepSeek pricing rules](https://api-docs.deepseek.com/quick_start/pricing/).
+- **Local time** — the clock and schedule use the device's system time zone. No manual time-zone selector is shown.
+- **Three UI languages** — Russian, Chinese, and English. The initial language follows the browser/system preferences and can be changed from the dropdown in the card header.
+- **Compact mode** — use the chevron to collapse the card, then click the card (or press Enter/Space) to expand it. The chosen mode and language are saved in browser local storage.
+- **Private by design** — no network requests, telemetry, or runtime dependencies. The widget works locally from the device clock and bundled Chinese public-holiday periods for 2026–2027. After 2027 it follows the regular weekly schedule.
 
-По умолчанию карточка выбирает первый поддерживаемый язык из системных языковых предпочтений: русский, китайский или английский. Если среди них нет ни одного поддерживаемого, выбирается английский. Выбор языка не меняет язык остального интерфейса Harness.
+## Installation
 
-В правом верхнем углу раскрытой карточки находится компактный выпадающий список **«Русский / 中文 / English»**. Он не занимает отдельную строку и сразу переводит все надписи, компактный и развёрнутый режимы, сохраняя выбор в браузере. Если язык ещё не выбирался вручную, карточка продолжает следовать системным предпочтениям.
+Requires DeepSeek Harness 0.4.x. No build step or extra packages are needed.
 
-## Часовой пояс
+1. In DSH, open **Plugins → Add plugin → Install a third-party plugin**.
+2. Enter `https://github.com/islamsav/dsh-tariff-widget` and confirm.
+3. Enable the plugin if it was added disabled. The card appears in the bottom-right corner of an open session.
 
-Время и расписание показываются в системном часовом поясе устройства. Для Самары это UTC+4 и окна 05:00–08:00, 10:00–14:00; в UTC исходные окна DeepSeek — 01:00–04:00 и 06:00–10:00. Пояс берётся из настроек устройства и следует за их изменениями. Отдельного переключателя часового пояса в интерфейсе нет. На сам расчёт тарифа пояс не влияет: он всегда использует UTC.
+To install from a local checkout, enter the full path to the folder containing `package.json` instead of the URL.
 
-## Расписание
+## Development
 
-По [официальным правилам DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) дорогими считаются будние дни с 01:00 до 04:00 и с 06:00 до 10:00 UTC, кроме праздников Китая. Всё остальное время, включая выходные и праздники Китая целиком, — дешёвое.
-
-В пакет встроены официальные периоды праздников Китая на 2026 и 2027 годы по данным Государственного совета КНР: [2026](https://www.gov.cn/zhengce/content/202511/content_7047090.htm), [2027](https://www.gov.cn/zhengce/content/202611/content_7085101.htm). Перенесённые рабочие субботы и воскресенья остаются дешёвыми, поскольку пиковые окна DeepSeek определены только для понедельника–пятницы.
-
-Календарь праздников конечен. После 31 декабря 2027 года карточка продолжит работать по обычному недельному расписанию (пн–пт, те же окна UTC) до обновления списка `HOLIDAY_RANGES` в `client.js`.
-
-## Установка в DSH на другом устройстве
-
-Нужен DeepSeek Harness с менеджером плагинов и совместимой версией DSH: в [package.json](package.json) объявлено `engines.dsh: ^0.4.0-rc.1`, плагин проверен на DSH 0.4.0-rc.1. Сборка, Node.js и дополнительные пакеты для работы виджета не требуются; сетевых запросов он не делает.
-
-### Способ 1. Локальная папка
-
-1. Скопируйте папку `deepseek-tariff-widget` на устройство в постоянное место, например в `C:\Users\<имя>\dsh-plugins\deepseek-tariff-widget` или `~/dsh-plugins/deepseek-tariff-widget`.
-2. В DSH откройте **Плагины → Добавить плагин → Установить сторонний плагин**.
-3. В поле **«Имя или адрес пакета»** вставьте полный путь к папке, в которой лежит `package.json`, например `C:\Users\<имя>\dsh-plugins\deepseek-tariff-widget`, и запустите установку.
-4. Если плагин добавился выключенным — включите его. Если DSH попросит перезапуск, перезапустите приложение. Виджет появится в правом нижнем углу открытой сессии.
-
-DSH подключает локальную папку ссылкой, поэтому после установки не перемещайте и не удаляйте её. Для обновления замените файлы в этой папке (например, через `git pull`) и перезапустите DSH либо выключите и снова включите плагин в разделе **Плагины**.
-
-### Способ 2. Git-репозиторий
-
-1. В DSH откройте **Плагины → Добавить плагин → Установить сторонний плагин** и укажите адрес репозитория `https://github.com/islamsav/dsh-tariff-widget`.
-2. Если плагин добавился выключенным — включите его. Обновляйте установленный из Git плагин средствами менеджера плагинов (кнопка обновления в карточке плагина); если обновление недоступно, переустановите плагин из обновлённого репозитория.
-
-### Через агента DSH
-
-Если у агента есть доступ к менеджеру плагинов, попросите его установить плагин из абсолютного пути к папке или из Git-репозитория — он установит его через `plugin_manager`.
-
-## Сохранение в Git
-
-Пакет хранится в репозитории [islamsav/dsh-tariff-widget](https://github.com/islamsav/dsh-tariff-widget); `package.json` находится в его корне. Чтобы получить исходники или отправить изменения:
-
-```powershell
+```sh
 git clone https://github.com/islamsav/dsh-tariff-widget.git
 cd dsh-tariff-widget
-
-# после изменения файлов
-git add -A
-git commit -m "Краткое описание изменений"
-git push
-```
-
-В репозиторий попадают только исходник плагина, локали, иконка, превью, тесты и описание; служебные файлы исключены через [.gitignore](.gitignore). Ключей, токенов и персональных данных в папке нет.
-
-## Управление
-
-Карточка не перехватывает клавиатуру вне своих элементов управления. Свернуть её в компактный режим можно кнопкой с шевроном в строке отсчёта, а развернуть обратно — кликом по всей компактной карточке или клавишами Enter/Space на ней. Раскрытая карточка содержит только расписание и язык: язык выбирается из выпадающего списка в шапке, а часовой пояс всегда системный. Отключить или удалить плагин можно в разделе **Плагины**.
-
-Оформление использует токены темы Harness, поэтому карточка подстраивается под светлую и тёмную тему. Сетевых запросов и отправки данных нет.
-
-## Проверка
-
-Тесты используют встроенный модуль `node:test` и не требуют зависимостей:
-
-```powershell
 node tests/schedule.test.mjs
 ```
 
-Они проверяют границы окон по UTC, выходные и праздники Китая 2026–2027, переходы тарифа, форматирование отсчёта, часовые пояса, автоопределение языка, полноту трёх словарей, отсутствие переключателя часового пояса и наличие выпадающего списка языков.
+The tests only need Node.js with the built-in `node:test` module. See [CONTRIBUTING.md](CONTRIBUTING.md) for development notes.
 
-## Состав папки
+## License
 
-- `client.js` — клиентская часть виджета: расчёт тарифа, отсчёт, расписание, интерфейс и локализация;
-- `index.js` — host-часть (минимальная заглушка, рендеринг выполняет клиент);
-- `cordis.patch.yml` — вставка плагина `deepseek-tariff-widget` в профиль DSH;
-- `package.json` — манифест пакета, точка входа, бандл и совместимость с DSH;
-- `locale/ru.json`, `locale/en.json`, `locale/zh.json` — название и описание для менеджера плагинов;
-- `icon.svg` — иконка плагина;
-- `docs/preview.png` — скриншот виджета в живом DSH;
-- `tests/schedule.test.mjs` — тесты;
-- `.gitignore` — исключения для служебных файлов;
-- `.gitattributes` — единые переводы строк (LF) для текстовых файлов при работе с Git на Windows и Linux/macOS.
+[MIT](LICENSE) © 2026 islamsav. DeepSeek and DeepSeek Harness are trademarks of their respective owners. This is an independent community plugin, not an official DeepSeek release.

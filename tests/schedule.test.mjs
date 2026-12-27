@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -271,4 +271,62 @@ test('the language picker is a native dropdown instead of a segmented row', () =
   assert.match(picker[0], /aria-label/);
   const widget = source.slice(source.indexOf('function TariffWidget'));
   assert.doesNotMatch(widget, /options: LANGUAGE_OPTIONS/);
+});
+
+test('the package is ready for public distribution and matches its runtime module', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.name, 'dsh-tariff-widget');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(pkg.private, undefined, 'a distributable plugin must not be private');
+  assert.equal(pkg.license, 'MIT');
+  assert.equal(pkg.type, 'module');
+  assert.equal(pkg.icon, './icon.svg');
+  assert.equal(pkg.homepage, 'https://github.com/islamsav/dsh-tariff-widget#readme');
+  assert.equal(pkg.bugs.url, 'https://github.com/islamsav/dsh-tariff-widget/issues');
+  assert.equal(pkg.repository.url, 'git+https://github.com/islamsav/dsh-tariff-widget.git');
+  assert.equal(pkg.engines.dsh, '^0.4.0-rc.1');
+  assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml');
+  assert.equal(pkg.dsh.client.platform, 'web');
+  assert.ok(pkg.keywords.includes('dsh-plugin'));
+  assert.equal(pkg.description.includes('http'), false, 'package description must be plain text');
+
+  for (const entry of ['.', './client', './cordis.patch.yml', './locale/*.json', './icon', './package.json']) {
+    assert.ok(pkg.exports[entry], 'missing export ' + entry);
+  }
+  for (const file of ['index.js', 'client.js', 'cordis.patch.yml', 'locale/*.json', 'docs', 'tests', 'icon.svg', 'LICENSE', 'README.md', 'CHANGELOG.md']) {
+    assert.ok(pkg.files.includes(file), 'files must include ' + file);
+  }
+
+  const escapedName = pkg.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.match(source, new RegExp("window\\.__ModuleLoader__\\.load\\(\\{\\s*id: '" + escapedName + "'"));
+  assert.ok(source.includes("const PLUGIN_VERSION = '" + pkg.version + "';"));
+
+  const patch = readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8');
+  assert.match(patch, new RegExp('^\\s*name:\\s*[\'"]?' + escapedName + '[\'"]?\\s*$', 'm'));
+  assert.doesNotMatch(patch, /@local\//);
+  assert.ok(statSync(new URL('../icon.svg', import.meta.url)).size <= 256 * 1024);
+  assert.match(readFileSync(new URL('../LICENSE', import.meta.url), 'utf8'), /^MIT License\r?\n/);
+});
+
+test('all display locales have plain, non-empty metadata and a packaged README fallback', () => {
+  const localeDir = new URL('../locale/', import.meta.url);
+  const locales = readdirSync(localeDir).filter((name) => name.endsWith('.json')).sort();
+  assert.deepEqual(locales, ['en.json', 'ru.json', 'zh.json']);
+  for (const locale of locales) {
+    const { meta } = JSON.parse(readFileSync(new URL(locale, localeDir), 'utf8'));
+    assert.equal(typeof meta.title, 'string', locale + ' meta.title');
+    assert.equal(typeof meta.description, 'string', locale + ' meta.description');
+    assert.ok(meta.title.trim().length > 0);
+    assert.ok(meta.description.trim().length > 0);
+    assert.equal(typeof meta.detail, 'undefined', 'README fallback is intentional');
+    for (const field of [meta.title, meta.description]) {
+      assert.doesNotMatch(field, /https?:\/\/|<[^>]+>|!\[[^\]]*\]\(/, 'metadata must be plain text');
+    }
+  }
+  for (const readme of ['README.md', 'README.ru.md', 'README.zh.md']) {
+    const text = readFileSync(new URL('../' + readme, import.meta.url), 'utf8');
+    assert.match(text, /^# /, readme + ' must have a title');
+    assert.match(text, /docs\/preview\.png/, readme + ' must show the preview');
+    assert.match(text, /## Installation|## Установка|## 安装/, readme + ' must explain installation');
+  }
 });

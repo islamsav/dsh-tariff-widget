@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/deepseek-tariff-widget',
+  id: 'dsh-tariff-widget',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
