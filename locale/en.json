@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Pricing indicator",
+    "description": "Shows in the bottom-right corner whether DeepSeek API peak or off-peak pricing is active, counts down to the next change, and expands into the official schedule displayed in the system time zone (there is no manual time-zone switch). The language is chosen from a compact Russian/Chinese/English dropdown. Collapses into a compact card with the current time and countdown. Uses Chinese public holidays for 2026–2027; makes no network requests."
+  }
+}

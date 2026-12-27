@@ -1,0 +1,42 @@
+{
+  "name": "@local/deepseek-tariff-widget",
+  "version": "2.4.0",
+  "private": true,
+  "description": "A corner card showing DeepSeek peak or off-peak pricing, a countdown, the official schedule rendered in the system time zone with no manual time-zone switch, and a compact Russian/Chinese/English language dropdown.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/schedule.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "tests",
+    "README.md",
+    "icon.svg"
+  ],
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

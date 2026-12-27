@@ -1,0 +1,14 @@
+# Dependencies are not required by this plugin.
+node_modules/
+
+# Local logs and environment files.
+*.log
+.env
+.env.*
+
+# OS and editor junk.
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
